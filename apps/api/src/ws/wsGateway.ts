@@ -55,8 +55,13 @@ export function setupGateway(app: Elysia, upstoxWS: UpstoxWebSocket) {
     },
 
     close(ws) {
-      console.log(`❌ UI disconnected from /stream (Active clients: ${frontendClients.size - 1})`);
-      frontendClients.delete(ws as WebSocketClient);
+      const client = ws as WebSocketClient;
+      if (frontendClients.has(client)) {
+        frontendClients.delete(client);
+        console.log(`❌ UI disconnected from /stream (Active clients: ${frontendClients.size})`);
+      } else {
+        console.log("ℹ️ A previously removed client connection was formally closed.");
+      }
     },
   });
 
